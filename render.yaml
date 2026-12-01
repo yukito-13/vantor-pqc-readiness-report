@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: vantor-pqc-readiness-report
+    runtime: static
+    buildCommand: echo "Static site"
+    staticPublishPath: .
