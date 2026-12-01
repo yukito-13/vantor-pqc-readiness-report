@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VANTOR — отчёт о готовности к PQC-миграции</title>
+<style>
+:root{--bg:#0b0f14;--panel:#111823;--line:#1e2a38;--tx:#dbe6f2;--dim:#7d8ea1;
+--acc:#4ea8ff;--ok:#3ddc97;--warn:#ffb84d;--bad:#ff5f6d;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 520px at 12% -8%,#16233a 0%,var(--bg) 58%);
+color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:34px 28px 80px}
+h1{font-size:21px;margin:0 0 4px;font-weight:660;letter-spacing:.2px}
+h1 span{color:var(--acc)}
+h2{font-size:15px;margin:34px 0 12px;font-weight:600;letter-spacing:.2px;
+border-bottom:1px solid var(--line);padding-bottom:8px}
+.sub{color:var(--dim);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.card .k{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px}
+.card .v{font-size:25px;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums}
+.card .h{color:var(--dim);font-size:12px;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase;
+letter-spacing:.7px;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 9px;border-bottom:1px solid #151f2b;vertical-align:top}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+.mono{font-family:var(--mono);font-size:12px;color:var(--dim);word-break:break-all}
+.muted{color:var(--dim);font-size:12.5px}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11.5px;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:#1d4d3c;background:#0d2019}
+.pill.bad{color:var(--bad);border-color:#5a2027;background:#200f12}
+.pill.warn{color:var(--warn);border-color:#5a4420;background:#201a0d}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-top:14px}
+.bar{height:6px;border-radius:4px;background:#1b2532;overflow:hidden;min-width:64px;margin-bottom:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--ok))}
+.msg{display:grid;grid-template-columns:150px 1fr 90px 80px;gap:12px;padding:7px 0;
+border-bottom:1px dashed #182230;align-items:center;font-size:13px}
+.msg .d{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.check{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:3px 0;font-size:12.8px}
+.check i{font-style:normal}
+.okc{color:var(--ok)} .badc{color:var(--bad)}
+pre{background:#0a1017;border:1px solid var(--line);border-radius:9px;padding:13px;overflow:auto;
+font-family:var(--mono);font-size:11.5px;max-height:300px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.msg{grid-template-columns:110px 1fr 70px}}
+</style></head><body><div class="wrap">
+<h1>VAN<span>TOR</span> — оценка готовности к постквантовой миграции</h1>
+<div class="sub">Автономный отчёт по реальному прогону · 2026-12-01 08:37 UTC · прототип v0.2</div>
+
+<div class="cards">
+<div class="card"><div class="k">Индекс PQC-RI</div><div class="v">28.05%</div>
+<div class="h">Z = 7 лет, w1 = 0.6</div></div>
+<div class="card"><div class="k">Режим report_only</div><div class="v">51.94%</div>
+<div class="h">без множителя T — разница +23.89</div></div>
+<div class="card"><div class="k">Уязвимы по Моске</div><div class="v">7 / 9</div>
+<div class="h">X + Y &gt; Z</div></div>
+<div class="card"><div class="k">Рукопожатие</div><div class="v">0.80 мс</div>
+<div class="h">3119 Б, 7 сообщений</div></div>
+</div>
+
+<h2>1 · Реестр и индекс готовности</h2>
+<table><thead><tr><th>Узел</th><th>K</th><th>C</th><th>A</th><th>T</th><th>R<sub>i</sub></th>
+<th>Потери</th><th>Моска</th><th>Первое действие</th></tr></thead><tbody><tr>
+<td><b>CRM (учёт клиентов)</b><div class="muted">legacy-crm</div></td>
+<td class="num">5</td><td class="num">0.00</td><td class="num">0.15</td>
+<td class="num">0.39</td>
+<td><span class="pill bad">0.023</span></td>
+<td><div class="bar"><i style="width:97.7%"></i></div><span class="num">4.88</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Немедленно вывести из эксплуатации устаревшие алгоритмы: это не улучшение, а устранение прямой уязвимости</td></tr><tr>
+<td><b>Ядро API (внутреннее)</b><div class="muted">core-api</div></td>
+<td class="num">5</td><td class="num">0.50</td><td class="num">0.80</td>
+<td class="num">0.58</td>
+<td><span class="pill warn">0.362</span></td>
+<td><div class="bar"><i style="width:63.8%"></i></div><span class="num">3.19</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Добавить постквантовый KEM в обмен ключей (гибридный режим X25519 + ML-KEM-768)</td></tr><tr>
+<td><b>Платёжный шлюз</b><div class="muted">payment-gw</div></td>
+<td class="num">5</td><td class="num">0.50</td><td class="num">1.00</td>
+<td class="num">0.29</td>
+<td><span class="pill bad">0.204</span></td>
+<td><div class="bar"><i style="width:79.6%"></i></div><span class="num">3.98</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Добавить постквантовый KEM в обмен ключей (гибридный режим X25519 + ML-KEM-768)</td></tr><tr>
+<td><b>Пограничный шлюз (пилот PQC)</b><div class="muted">pqc-edge</div></td>
+<td class="num">4</td><td class="num">0.50</td><td class="num">1.00</td>
+<td class="num">0.54</td>
+<td><span class="pill warn">0.377</span></td>
+<td><div class="bar"><i style="width:49.8%"></i></div><span class="num">2.49</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Добавить постквантовый KEM в обмен ключей (гибридный режим X25519 + ML-KEM-768)</td></tr><tr>
+<td><b>VPN головного офиса</b><div class="muted">hq-vpn</div></td>
+<td class="num">3</td><td class="num">0.20</td><td class="num">0.25</td>
+<td class="num">0.47</td>
+<td><span class="pill bad">0.103</span></td>
+<td><div class="bar"><i style="width:53.8%"></i></div><span class="num">2.69</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Внедрить эфемерный обмен ключей (ECDHE) — сейчас конфиденциальность держится на долговременном ключе</td></tr><tr>
+<td><b>Телеметрия (IoT-парк)</b><div class="muted">iot-metering</div></td>
+<td class="num">2</td><td class="num">0.20</td><td class="num">0.00</td>
+<td class="num">0.23</td>
+<td><span class="pill bad">0.028</span></td>
+<td><div class="bar"><i style="width:38.9%"></i></div><span class="num">1.94</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Внедрить эфемерный обмен ключей (ECDHE) — сейчас конфиденциальность держится на долговременном ключе</td></tr><tr>
+<td><b>Почтовый релей</b><div class="muted">mail-relay</div></td>
+<td class="num">3</td><td class="num">0.50</td><td class="num">0.75</td>
+<td class="num">1.00</td>
+<td><span class="pill ok">0.600</span></td>
+<td><div class="bar"><i style="width:24.0%"></i></div><span class="num">1.20</span></td>
+<td><span class="pill ok">нет</span></td>
+<td class="muted">Добавить постквантовый KEM в обмен ключей (гибридный режим X25519 + ML-KEM-768)</td></tr><tr>
+<td><b>Хранилище резервных копий</b><div class="muted">backup-vault</div></td>
+<td class="num">5</td><td class="num">0.50</td><td class="num">1.00</td>
+<td class="num">0.19</td>
+<td><span class="pill bad">0.136</span></td>
+<td><div class="bar"><i style="width:86.4%"></i></div><span class="num">4.32</span></td>
+<td><span class="pill bad">да</span></td>
+<td class="muted">Добавить постквантовый KEM в обмен ключей (гибридный режим X25519 + ML-KEM-768)</td></tr><tr>
+<td><b>Kubernetes ingress</b><div class="muted">k8s-ingress</div></td>
+<td class="num">4</td><td class="num">0.50</td><td class="num">1.00</td>
+<td class="num">1.00</td>
+<td><span class="pill ok">0.700</span></td>
+<td><div class="bar"><i style="width:24.0%"></i></div><span class="num">1.20</span></td>
+<td><span class="pill ok">нет</span></td>
+<td class="muted">Добавить постквантовый KEM в обмен ключей (гибридный режим X25519 + ML-KEM-768)</td></tr></tbody></table>
+<div class="muted" style="margin-top:10px">R<sub>i</sub> = (w1·C + w2·A)·T; потери = K·(1−R<sub>i</sub>).
+Значения C взяты по слабейшему каналу узла. Прогноз сделан на демонстрационном наборе из
+9 узлов — не на реальной сети заказчика.</div>
+
+<h2>2 · Чувствительность модели</h2>
+<div class="grid2"><div>
+<table><thead><tr><th>Параметр</th><th>Значение</th><th>PQC-RI</th><th>Δ</th></tr></thead>
+<tbody><tr><td>w1 (вес устойчивости)</td><td class="num">0.40</td><td class="num">31.49%</td><td class="num" style="color:#3ddc97">+3.44</td></tr><tr><td>w1 (вес устойчивости)</td><td class="num">0.50</td><td class="num">29.77%</td><td class="num" style="color:#3ddc97">+1.72</td></tr><tr><td>w1 (вес устойчивости)</td><td class="num">0.60</td><td class="num">28.05%</td><td class="num" style="color:#7d8ea1">0.00</td></tr><tr><td>w1 (вес устойчивости)</td><td class="num">0.70</td><td class="num">26.33%</td><td class="num" style="color:#ff5f6d">-1.72</td></tr><tr><td>w1 (вес устойчивости)</td><td class="num">0.80</td><td class="num">24.61%</td><td class="num" style="color:#ff5f6d">-3.44</td></tr><tr><td>Z (год CRQC)</td><td class="num">2030.00</td><td class="num">18.17%</td><td class="num" style="color:#ff5f6d">-9.88</td></tr><tr><td>Z (год CRQC)</td><td class="num">2033.00</td><td class="num">28.05%</td><td class="num" style="color:#7d8ea1">0.00</td></tr><tr><td>Z (год CRQC)</td><td class="num">2035.00</td><td class="num">32.41%</td><td class="num" style="color:#3ddc97">+4.36</td></tr><tr><td>Z (год CRQC)</td><td class="num">2040.00</td><td class="num">41.29%</td><td class="num" style="color:#3ddc97">+13.24</td></tr><tr><td>режим сборки report_only</td><td class="num">0.00</td><td class="num">51.94%</td><td class="num" style="color:#3ddc97">+23.89</td></tr></tbody></table>
+<div class="muted" style="margin-top:8px">Разброс показывает, насколько вывод зависит от
+допущений w1 и Z, которые нельзя вывести из данных.</div></div>
+<div class="panel" style="margin-top:0"><b>Что важно для защиты</b>
+<div class="muted" style="margin-top:8px">Разница между режимами — это ответ на вопрос
+«что мы измеряем: способность или запас времени». В режиме multiply узел с сильной
+криптографией, но длинным сроком конфиденциальности получает низкий балл — это
+не ошибка, а следствие того, что индекс отвечает сразу на два вопроса.</div></div></div>
+
+<h2>3 · Демонстрационная инфраструктура и миграция</h2>
+<div class="cards">
+<div class="card"><div class="k">Сценарий</div><div class="v" style="font-size:15px">Демонстрационная ИТ-инфраструктура вуза</div>
+<div class="h">12 узлов, горизонт Z = 7 лет</div></div>
+<div class="card"><div class="k">Индекс до миграции</div><div class="v">23.45%</div></div>
+<div class="card"><div class="k">После миграции</div><div class="v" style="color:#3ddc97">40.17%</div>
+<div class="h">прирост +16.72 п.п.</div></div>
+<div class="card"><div class="k">Неисправимое</div><div class="v">59.8%</div>
+<div class="h">срок конфиденциальности уже перекрыт</div></div>
+</div>
+<table><thead><tr><th>№</th><th>Узел</th><th>Было</th><th>Стало</th><th>Индекс после</th><th>Вклад</th></tr></thead>
+<tbody><tr><td class="num">1</td><td>CRM (карточки клиентов)</td><td class="muted">classic</td><td>hybrid_pq_auth</td><td class="num">27.2%</td><td class="num" style="color:#3ddc97">+3.73</td></tr><tr><td class="num">2</td><td>Биллинг и платежи</td><td class="muted">pfs</td><td>hybrid_pq_auth</td><td class="num">28.4%</td><td class="num" style="color:#3ddc97">+1.21</td></tr><tr><td class="num">3</td><td>Ядро API</td><td class="muted">pfs</td><td>hybrid_pq_auth</td><td class="num">30.8%</td><td class="num" style="color:#3ddc97">+2.43</td></tr><tr><td class="num">4</td><td>Единый вход (SSO)</td><td class="muted">pfs</td><td>hybrid_pq_auth</td><td class="num">32.3%</td><td class="num" style="color:#3ddc97">+1.46</td></tr><tr><td class="num">5</td><td>VPN филиалов</td><td class="muted">classic</td><td>hybrid_pq_auth</td><td class="num">35.2%</td><td class="num" style="color:#3ddc97">+2.88</td></tr><tr><td class="num">6</td><td>Хранилище резервных копий</td><td class="muted">pfs</td><td>hybrid_pq_auth</td><td class="num">35.8%</td><td class="num" style="color:#3ddc97">+0.61</td></tr><tr><td class="num">7</td><td>Шлюз к HSM</td><td class="muted">pfs</td><td>hybrid_pq_auth</td><td class="num">36.8%</td><td class="num" style="color:#3ddc97">+1.00</td></tr><tr><td class="num">8</td><td>Телеметрия (счётчики)</td><td class="muted">classic</td><td>hybrid</td><td class="num">37.3%</td><td class="num" style="color:#3ddc97">+0.49</td></tr><tr><td class="num">9</td><td>Файловый сервер</td><td class="muted">classic</td><td>hybrid</td><td class="num">39.2%</td><td class="num" style="color:#3ddc97">+1.92</td></tr><tr><td class="num">10</td><td>Учебный портал</td><td class="muted">pfs</td><td>hybrid</td><td class="num">39.5%</td><td class="num" style="color:#3ddc97">+0.37</td></tr><tr><td class="num">11</td><td>Почтовый шлюз</td><td class="muted">pfs</td><td>hybrid</td><td class="num">40.2%</td><td class="num" style="color:#3ddc97">+0.62</td></tr><tr><td class="num">12</td><td>Kubernetes ingress</td><td class="muted">pfs</td><td>hybrid</td><td class="num">40.2%</td><td class="num" style="color:#3ddc97">+0.00</td></tr></tbody></table>
+<div class="muted" style="margin-top:10px">Порядок шагов задан политикой, выведенной из оценки.
+Индекс не доходит до 100% намеренно: у части узлов срок конфиденциальности перекрывает
+горизонт появления квантового компьютера, и для уже перехваченных данных миграция
+не отменяет последствий.</div>
+
+<h2>4 · Рукопожатие CASK-H — фактический прогон</h2>
+<div class="panel">
+<div class="muted" style="margin-bottom:8px">Результат: сессия установлена
+· 1.29 мс · 3119 Б · epoch 0</div>
+<div class="msg"><div class="n">1. ClientHello</div><div class="d">client → server</div><div class="num">279 Б</div><div class="num muted">0.015 мс</div></div><div class="msg"><div class="n">2. ServerHello</div><div class="d">server → client</div><div class="num">1498 Б</div><div class="num muted">0.011 мс</div></div><div class="msg"><div class="n">3. ClientKeyExchange</div><div class="d">client → server</div><div class="num">1162 Б</div><div class="num muted">0.007 мс</div></div><div class="msg"><div class="n">4. ServerAuthentication</div><div class="d">server → client</div><div class="num">69 Б</div><div class="num muted">0.003 мс</div></div><div class="msg"><div class="n">5. ServerFinished</div><div class="d">server → client</div><div class="num">37 Б</div><div class="num muted">0.004 мс</div></div><div class="msg"><div class="n">6. ClientFinished</div><div class="d">client → server</div><div class="num">37 Б</div><div class="num muted">0.003 мс</div></div><div class="msg"><div class="n">7. ServerAck</div><div class="d">server → client</div><div class="num">37 Б</div><div class="num muted">0.002 мс</div></div>
+<div class="mono" style="margin-top:10px">C* = 4fd976cd334bf978e02df3d964235bbd · ключи (отпечатки): {&quot;k_enc&quot;: &quot;ad701e0ae04727bc&quot;, &quot;k_auth&quot;: &quot;579dc5446b4bc936&quot;, &quot;k_confirm&quot;: &quot;bf54c49962dcad1a&quot;}</div>
+</div>
+
+<h2>5 · Решения гейтов</h2>
+<div class="panel"><div style="margin-bottom:14px"><div><b>FCG</b> — пройден <span class="muted">все обязательные источники секрета на месте</span></div><div class="check"><i class="okc">✓</i><div><b>Classical source present</b> <span class="muted">X25519 shared secret доступен</span></div></div><div class="check"><i class="okc">✓</i><div><b>PQ source present</b> <span class="muted">ML-KEM shared secret доступен</span></div></div></div><div style="margin-bottom:14px"><div><b>CIG</b> — пройден <span class="muted">все проверки пройдены</span></div><div class="check"><i class="okc">✓</i><div><b>Profile Integrity</b> <span class="muted">согласованный набор [&#x27;X25519&#x27;, &#x27;ML-KEM-768&#x27;, &#x27;Ed25519&#x27;]; допустим</span></div></div><div class="check"><i class="okc">✓</i><div><b>Component Integrity</b> <span class="muted">источники секрета [&#x27;ec&#x27;, &#x27;pq&#x27;]; обязательны [&#x27;ec&#x27;, &#x27;pq&#x27;]</span></div></div><div class="check"><i class="okc">✓</i><div><b>Authentication</b> <span class="muted">подпись проверена по всему транскрипту</span></div></div><div class="check"><i class="okc">✓</i><div><b>Transcript Integrity</b> <span class="muted">транскрипт покрыт подписями обеих сторон</span></div></div><div class="check"><i class="okc">✓</i><div><b>Policy Compliance</b> <span class="muted">локальная проверка server: ok</span></div></div><div class="check"><i class="okc">✓</i><div><b>State Integrity</b> <span class="muted">epoch 0 совпадает с ожидаемым</span></div></div></div><div style="margin-bottom:14px"><div><b>FCG</b> — пройден <span class="muted">все обязательные источники секрета на месте</span></div><div class="check"><i class="okc">✓</i><div><b>Classical source present</b> <span class="muted">X25519 shared secret доступен</span></div></div><div class="check"><i class="okc">✓</i><div><b>PQ source present</b> <span class="muted">ML-KEM shared secret доступен</span></div></div></div><div style="margin-bottom:14px"><div><b>CIG</b> — пройден <span class="muted">все проверки пройдены</span></div><div class="check"><i class="okc">✓</i><div><b>Profile Integrity</b> <span class="muted">согласованный набор [&#x27;X25519&#x27;, &#x27;ML-KEM-768&#x27;, &#x27;Ed25519&#x27;]; допустим</span></div></div><div class="check"><i class="okc">✓</i><div><b>Component Integrity</b> <span class="muted">источники секрета [&#x27;ec&#x27;, &#x27;pq&#x27;]; обязательны [&#x27;ec&#x27;, &#x27;pq&#x27;]</span></div></div><div class="check"><i class="okc">✓</i><div><b>Authentication</b> <span class="muted">подпись проверена по всему транскрипту</span></div></div><div class="check"><i class="okc">✓</i><div><b>Transcript Integrity</b> <span class="muted">транскрипт покрыт подписями обеих сторон</span></div></div><div class="check"><i class="okc">✓</i><div><b>Policy Compliance</b> <span class="muted">локальная проверка client: ok</span></div></div><div class="check"><i class="okc">✓</i><div><b>State Integrity</b> <span class="muted">epoch 0 совпадает с ожидаемым</span></div></div></div></div>
+
+<h2>6 · Цепочка состояний при re-key</h2>
+<table><thead><tr><th>Epoch</th><th>C*</th><th>K_enc</th><th>мс</th></tr></thead>
+<tbody><tr><td class="num">0</td><td class="mono">17c6fe9842a10dede68d…</td><td class="mono">dae8f6be2c042d9c</td><td class="num">0.88</td></tr><tr><td class="num">1</td><td class="mono">c8c50f8ef16d86c95175…</td><td class="mono">91b33e9d5dd25bc5</td><td class="num">0.89</td></tr><tr><td class="num">2</td><td class="mono">31107df588c66a4ed2e5…</td><td class="mono">8c33b499866893ed</td><td class="num">0.82</td></tr></tbody></table>
+<div class="muted" style="margin-top:8px">Каждое поколение связано с предыдущим: замена поколения несвязанным состоянием
+ломает цепочку C*, а повтор уже подтверждённого epoch отклоняется хранилищем.</div>
+
+<h2>7 · Атаки: контроль против CASK-H</h2>
+<table><thead><tr><th>Сценарий</th><th>Контроль</th><th>CASK-H</th><th>Код отказа</th>
+<th>Механизм защиты</th></tr></thead><tbody><tr>
+<td><b>Downgrade / удаление гибридного компонента</b><div class="muted">Активный MITM вырезает ML-KEM-шифртекст из ClientKeyExchange</div></td>
+<td><span class="pill bad">прошло</span></td>
+<td><span class="pill ok">заблокировано</span></td>
+<td class="mono" style="color:#ff5f6d">HYBRID_COMPONENT_MISSING</td>
+<td class="muted">FCG требует оба источника секрета: без S_pq ключ не вырабатывается вовсе</td></tr><tr>
+<td><b>Подмена политики (Policy Substitution)</b><div class="muted">MITM подменяет политику в ServerHello на ослабленную (без гибрида, RSA разрешён)</div></td>
+<td><span class="pill bad">прошло</span></td>
+<td><span class="pill ok">заблокировано</span></td>
+<td class="mono" style="color:#ff5f6d">SIGNATURE_INVALID</td>
+<td class="muted">подменённая политика даёт другой P_eff у клиента, значит другой C* — подпись сервера перестаёт сходиться (PBCC)</td></tr><tr>
+<td><b>Подмена контекста (Context Manipulation)</b><div class="muted">MITM подменяет идентификатор клиента в ClientHello</div></td>
+<td><span class="pill bad">прошло</span></td>
+<td><span class="pill ok">заблокировано</span></td>
+<td class="mono" style="color:#ff5f6d">SIGNATURE_INVALID</td>
+<td class="muted">подпись клиента покрывает транскрипт целиком, а C* связывает ключи с контекстом</td></tr><tr>
+<td><b>Откат состояния (State Rollback)</b><div class="muted">Противник повторно навязывает уже подтверждённый epoch 0</div></td>
+<td><span class="pill bad">прошло</span></td>
+<td><span class="pill ok">заблокировано</span></td>
+<td class="mono" style="color:#ff5f6d">STATE_MISMATCH</td>
+<td class="muted">монотонный epoch + хранилище последнего подтверждённого состояния</td></tr></tbody></table>
+<div class="muted" style="margin-top:10px">Контрольная реализация — X25519 без PQC, подпись
+только по своему hello, без аутентификации клиента, без политики и без epoch. Атака
+реализована как подмена байтов на проводе; код протокола не меняется.</div>
+
+<h2>8 · Измерения</h2>
+<div class="grid2"><div>
+<table><thead><tr><th>Операция</th><th>Медиана, мс</th></tr></thead><tbody>
+<tr><td>Рукопожатие целиком</td><td class="num">0.802</td></tr>
+<tr><td>ML-KEM-768 encapsulate</td><td class="num">0.024</td></tr>
+<tr><td>ML-KEM-768 decapsulate</td><td class="num">0.036</td></tr>
+<tr><td>X25519 exchange</td><td class="num">0.037</td></tr>
+<tr><td>Ed25519 sign + verify</td><td class="num">0.146</td></tr>
+<tr><td>HKDF derive</td><td class="num">0.004</td></tr>
+</tbody></table>
+<div class="muted" style="margin-top:8px">медиана по 30 прогонам, один процесс, без сети. p95 рукопожатия —
+0.83 мс.</div></div>
+<div><table><thead><tr><th>Сообщение</th><th>Размер, Б</th></tr></thead><tbody><tr><td>ClientHello</td><td class="num">279</td></tr><tr><td>ServerHello</td><td class="num">1498</td></tr><tr><td>ClientKeyExchange</td><td class="num">1162</td></tr><tr><td>ServerAuthentication</td><td class="num">69</td></tr><tr><td>ServerFinished</td><td class="num">37</td></tr><tr><td>ClientFinished</td><td class="num">37</td></tr><tr><td>ServerAck</td><td class="num">37</td></tr></tbody></table>
+<div class="muted" style="margin-top:8px">Размер ServerHello определяется публичным ключом
+ML-KEM-768 (1184 Б) — это неустранимая цена постквантовой инкапсуляции, а не накладные
+расходы схемы.</div></div></div>
+
+<h2>9 · Сепарация ключей по контексту</h2>
+<div class="panel">
+<div class="muted">Две сессии с одинаковыми примитивами и разным контекстом:</div>
+<pre>{
+  &quot;cask_keys&quot;: {
+    &quot;k_enc&quot;: &quot;b04c858648b8676d&quot;,
+    &quot;k_auth&quot;: &quot;23a777feaa4d94a4&quot;,
+    &quot;k_confirm&quot;: &quot;601aa39195e64680&quot;
+  },
+  &quot;other_session_keys&quot;: {
+    &quot;k_enc&quot;: &quot;285d7dd29a8d8bc1&quot;,
+    &quot;k_auth&quot;: &quot;2693a02f67b73916&quot;,
+    &quot;k_confirm&quot;: &quot;09d9f85386ba3624&quot;
+  },
+  &quot;different_context_same_primitives&quot;: true,
+  &quot;c_star&quot;: &quot;4077f3dda1b0752893638caf883f454c&quot;,
+  &quot;other_c_star&quot;: &quot;d0e7a890e722acdf3c2d0e6f9bb3880a&quot;
+}</pre>
+</div>
+
+<h2>10 · CBOM (CycloneDX 1.6, фрагмент)</h2>
+<pre>{
+ &quot;bomFormat&quot;: &quot;CycloneDX&quot;,
+ &quot;specVersion&quot;: &quot;1.6&quot;,
+ &quot;serialNumber&quot;: &quot;urn:uuid:vantor-cbom&quot;,
+ &quot;version&quot;: 1,
+ &quot;metadata&quot;: {
+  &quot;timestamp&quot;: &quot;2026-12-01T08:37:10.741743+00:00&quot;,
+  &quot;tools&quot;: {
+   &quot;components&quot;: [
+    {
+     &quot;type&quot;: &quot;application&quot;,
+     &quot;name&quot;: &quot;vantor&quot;,
+     &quot;version&quot;: &quot;0.2.0&quot;
+    }
+   ]
+  }
+ },
+ &quot;components&quot;: [
+  {
+   &quot;type&quot;: &quot;application&quot;,
+   &quot;name&quot;: &quot;CRM (учёт клиентов)&quot;,
+   &quot;bom-ref&quot;: &quot;legacy-crm&quot;,
+   &quot;description&quot;: &quot;Наследная система, обновление криптостека невозможно без смены вендора&quot;,
+   &quot;properties&quot;: [
+    {
+     &quot;name&quot;: &quot;vantor:criticality&quot;,
+     &quot;value&quot;: &quot;5&quot;
+    },
+    {
+     &quot;name&quot;: &quot;vantor:confidentiality_lifetime_years&quot;,
+     &quot;value&quot;: &quot;15&quot;
+    },
+    {
+     &quot;name&quot;: &quot;vantor:migration_time_years&quot;,
+     &quot;value&quot;: &quot;3&quot;
+    },
+    {
+     &quot;name&quot;: &quot;vantor:resilience_C&quot;,
+     &quot;value&quot;: &quot;0.0&quot;
+    },
+    {
+     &quot;name&quot;: &quot;vantor:channel_reasons&quot;,
+     &quot;value&quot;: &quot;устаревший алгоритм RSA-1024 — узел скомпрометирован по построению&quot;
+    },
+    {
+     &quot;name&quot;: &quot;vantor:quantum_safe&quot;,
+     &quot;value&quot;: &quot;false&quot;
+    }
+   ],
+   &quot;components&quot;: [
+    {
+     &quot;assetType&quot;: &quot;algorithm&quot;,
+     &quot;algorithmProperties&quot;: {
+      &quot;primitive&quot;: &quot;kex&quot;,
+      &quot;executionEnvironment&quot;: &quot;software-plain-iv&quot;,
+      &quot;implementationPlatform&quot;: &quot;x86_64&quot;,
+      &quot;certificationLevel&quot;: [
+       &quot;none&quot;
+      ],
+      &quot;classicalSecurityLevel&quot;: 80,
+      &quot;nistQuantumSecurityLevel&quot;: 0
+     },
+     &quot;oid&quot;: &quot;RSA&quot;,
+     &quot;name&quot;: &quot;RSA-1024&quot;,
+     &quot;bom-ref&quot;: &quot;legacy-crm/portal-443/RSA-1024&quot;,
+     &quot;description&quot;: &quot;portal-443: RSA-1024 (deprecated)&quot;
+    },
+    {
+     &quot;assetType&quot;: &quot;algorithm&quot;,
+     &quot;algorithmProperties&quot;: {
+      &quot;primitive&quot;: &quot;signature&quot;,
+      &quot;executionEnvironment&quot;: &quot;software-plain-iv&quot;,
+      &quot;implementationPlatform&quot;: &quot;x86_64&quot;,
+      &quot;certificationLevel&quot;: [
+       &quot;none&quot;
+      ],
+      &quot;classicalSecurityLevel&quot;: 80,
+      &quot;nistQuantumSecurityLevel&quot;: 0
+     },
+     &quot;oid&quot;: &quot;RSA&quot;,
+     &quot;name&quot;: &quot;RSA-1024&quot;,
+     &quot;bom-ref&quot;: &quot;legacy-crm/portal-443/RSA-1024&quot;,
+     &quot;description&quot;: &quot;portal-443: RSA-1024 (deprecated)&quot;
+    },
+    {
+     &quot;assetType&quot;: &quot;algorithm&quot;,
+     &quot;algorithmProperties&quot;: {
+      &quot;primitive&quot;: &quot;ae&quot;,
+      &quot;executionEnvironment&quot;: &quot;software-plain-iv&quot;,
+      &quot;implementationPlatform&quot;: &quot;x86_64&quot;,
+     </pre>
+
+<h2>11 · Границы применимости</h2>
+<div class="panel"><div class="muted" style="line-height:1.7">
+Формальной верификации нет — Tamarin/ProVerif не запускались, поэтому «доказано»
+здесь означает «проверено тестом», а не «доказано в модели».
+Post-compromise security не обеспечена: хеш-цепочка C* не лечит компрометацию.
+Аутентификация Ed25519 не переживёт квантового противника; ML-DSA-65 подключён как
+опция политики, но не включён по умолчанию. Реализован Python-прототип; Rust-ядра и
+промышленных бенчмарков нет. Атака Unknown-Key-Share описана, но не реализована.
+</div></div>
+</div></body></html>
